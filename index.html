@@ -4,31 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Я тебя люблю, Мина ❤️</title>
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{--bg:#0b0206;--ink:#ffe8ee;--soft:#e7a6b6;--acc:#ff4d6d}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#3d0718 0%,#1a040c 50%,var(--bg) 100%);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#3d0718 0%,#1a040c 50%,var(--bg) 100%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 #stats{position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;z-index:2;pointer-events:none;display:grid;gap:2px;padding:12px 16px;border-radius:14px;background:rgba(20,3,10,.45);border:1px solid rgba(255,170,190,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #stats div{display:flex;align-items:baseline;gap:8px}
-#stats b{font:600 22px/1.15 Manrope,sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right;color:var(--ink);text-shadow:0 0 14px rgba(255,77,109,.6)}
+#stats b{font:600 22px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right;color:var(--ink);text-shadow:0 0 14px rgba(255,77,109,.6)}
 #stats span{font-size:13px;color:var(--soft)}
 #cap.close b{font-size:clamp(34px,5vw,52px)}
-#cap{position:fixed;left:16px;right:140px;bottom:max(26px,env(safe-area-inset-bottom));text-align:left;pointer-events:none;z-index:2;transition:opacity .6s}
-#cap b{display:block;text-shadow:0 0 20px rgba(255,90,130,.8),0 2px 14px #000;font:italic 500 clamp(24px,3.6vw,36px)/1.1 'Cormorant Garamond','Noto Serif',Georgia,serif}
+#cap{position:fixed;left:16px;right:155px;bottom:max(26px,env(safe-area-inset-bottom));text-align:left;pointer-events:none;z-index:2;transition:opacity .6s}
+#cap b{display:block;text-shadow:0 0 20px rgba(255,90,130,.8),0 2px 14px #000;font:italic 500 clamp(24px,3.6vw,36px)/1.1 Georgia,serif}
 #cap span{font-size:13px;color:var(--soft)}
 #intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;z-index:3;pointer-events:none;transition:opacity .8s}
-#corner-couple{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:130px;max-width:34vw;height:auto;z-index:4;pointer-events:none;border-radius:16px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.7));animation:floatCouple 3.2s infinite ease-in-out}
+#corner-couple{position:fixed;right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:135px;height:135px;object-fit:cover;z-index:4;pointer-events:none;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.6);animation:floatCouple 3.2s infinite ease-in-out}
 @keyframes floatCouple{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap">
-{"imports":{"three":"https://jsdelivr.net"}}
-</script>
+<script src="https://cloudflare.com"></script>
 </head>
 <body>
 <div id="intro">Собираю признания…</div>
@@ -41,9 +35,7 @@ canvas:active{cursor:grabbing}
 
 <img id="corner-couple" src="A3070780-8BC8-4418-B9CE-A5DD1097526D.jpeg" alt="" onerror="this.style.display='none'">
 
-<script type="module">
-import * as THREE from 'three';
-
+<script>
 const LANGS = [
   ['Русский','Я тебя люблю'],['English','I love you'],['Français','Je t’aime'],['Español','Te amo'],
   ['Italiano','Ti amo'],['Deutsch','Ich liebe dich'],['Português','Eu te amo'],['日本語','愛してる'],
@@ -62,6 +54,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
+let wideDist = 9, cam = null;
+
 function fit(){
   const W = innerWidth, H = innerHeight;
   renderer.setSize(W, H); camera.aspect = W / H;
@@ -70,7 +64,6 @@ function fit(){
   if (cam && cam.wide){ cam.toP.set(0, 0, wideDist); }
   camera.updateProjectionMatrix();
 }
-let wideDist = 9, cam = null;
 fit(); addEventListener('resize', fit);
 
 function radialTex(stops){
@@ -88,8 +81,12 @@ glow.scale.set(10, 10, 1); glow.position.z = -3; scene.add(glow);
 const stars = (() => {
   const n = 900, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++){
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(16 + Math.random() * 25);
-    pos.set([v.x, v.y, v.z - 10], i * 3);
+    const u = Math.random(), v = Math.random();
+    const theta = u * 2.0 * Math.PI, phi = Math.acos(2.0 * v - 1.0);
+    const r = 16 + Math.random() * 25;
+    pos[i*3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pos[i*3+2] = r * Math.cos(phi) - 10;
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const p = new THREE.Points(g, new THREE.PointsMaterial({size:0.18, map:dotTex, color:0xffc2d1, transparent:true, opacity:0.7, depthWrite:false, blending:THREE.AdditiveBlending}));
@@ -106,8 +103,8 @@ function radius(dx, dy, dz){
   return (lo + hi) / 2;
 }
 function heartPoints(nSurf, nIn){
-  const sph = new THREE.IcosahedronGeometry(1, 30).getAttribute('position');
-  const cache = new Map(), V = [];
+  const sph = new THREE.IcosahedronGeometry(1, 4).attributes.position;
+  const cache = new Map(), V = new Array();
   for (let i = 0; i < sph.count; i++){
     const x = sph.getX(i), y = sph.getY(i), z = sph.getZ(i);
     const k = x.toFixed(5) + ',' + y.toFixed(5) + ',' + z.toFixed(5);
@@ -116,7 +113,7 @@ function heartPoints(nSurf, nIn){
   }
   const box = new THREE.Box3().setFromPoints(V), c = box.getCenter(new THREE.Vector3());
   V.forEach(v => v.sub(c));
-  const tris = [], cum = []; let tot = 0;
+  const tris = new Array(), cum = new Array(); let tot = 0;
   for (let i = 0; i < V.length; i += 3){
     tot += new THREE.Vector3().subVectors(V[i+1], V[i]).cross(new THREE.Vector3().subVectors(V[i+2], V[i])).length() / 2;
     tris.push(i); cum.push(tot);
@@ -128,34 +125,34 @@ function heartPoints(nSurf, nIn){
     return V[i].clone().multiplyScalar(1 - a - b).addScaledVector(V[i+1], a).addScaledVector(V[i+2], b);
   };
   const minD = Math.sqrt(tot / nSurf) * 0.62, d2 = minD * minD, grid = new Map(), cell = p => [Math.floor(p.x/minD), Math.floor(p.y/minD), Math.floor(p.z/minD)];
-  const surf = [];
+  const surf = new Array();
   for (let t = 0; t < nSurf * 40 && surf.length < nSurf; t++){
     const p = sample(), [cx, cy, cz] = cell(p); let ok = true;
     for (let dx = -1; dx <= 1 && ok; dx++) for (let dy = -1; dy <= 1 && ok; dy++) for (let dz = -1; dz <= 1 && ok; dz++){
       const arr = grid.get(`${cx+dx},${cy+dy},${cz+dz}`); if (arr && arr.some(q => q.distanceToSquared(p) < d2)) ok = false;
     }
     if (!ok) continue;
-    surf.push(p); const k = `${cx},${cy},${cz}`; (grid.get(k) || grid.set(k, []).get(k)).push(p);
+    surf.push(p); const k = `${cx},${cy},${cz}`; (grid.get(k) || grid.set(k, new Array()).get(k)).push(p);
   }
-  const inner = [];
+  const inner = new Array();
   for (let i = 0; i < nIn; i++) inner.push(sample().multiplyScalar(0.18 + 0.74 * Math.cbrt(Math.random())));
   return {surf, inner, R: box.getSize(new THREE.Vector3()).length() / 2};
 }
 
 function buildAtlas(){
-  const maxT = renderer.capabilities.maxTextureSize, W = Math.min(maxT, 4096);
+  const maxT = renderer.capabilities.maxTextureSize, W = Math.min(maxT, 2048);
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  let fs = 144, font, rowH, items, y;
-  for (;; fs -= 16){
-    font = `italic 600 ${fs}px 'Cormorant Garamond','Noto Serif','Noto Sans',serif`;
-    g.font = font; rowH = Math.ceil(fs * 1.55); items = []; y = 0;
+  let fs = 96, font, rowH, items, y;
+  for (;; fs -= 12){
+    font = `italic 600 ${fs}px Georgia,serif`;
+    g.font = font; rowH = Math.ceil(fs * 1.55); items = new Array(); y = 0;
     let x = 0;
     for (const [, t] of LANGS){
       const w = Math.ceil(g.measureText(t).width) + Math.ceil(fs * 0.7);
       if (x + w > W){ x = 0; y += rowH; }
       items.push({t, x, y, w}); x += w;
     }
-    if (THREE.MathUtils.ceilPowerOfTwo(y + rowH) <= Math.min(maxT, 4096) || fs <= 48) break;
+    if (THREE.MathUtils.ceilPowerOfTwo(y + rowH) <= Math.min(maxT, 2048) || fs <= 36) break;
   }
   c.width = W; c.height = THREE.MathUtils.ceilPowerOfTwo(y + rowH);
   g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
@@ -166,39 +163,42 @@ function buildAtlas(){
     g.shadowBlur = 0; g.fillText(it.t, it.x + it.w / 2, it.y + rowH / 2);
     it.uv = [it.x / W, 1 - (it.y + rowH) / c.height, it.w / W, rowH / c.height];
     it.aspect = it.w / rowH;
-    }
-const tex = new THREE.CanvasTexture(c);
-tex.colorSpace = THREE.SRGBColorSpace;
-tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-return {tex, items};
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return {tex, items};
 }
+
 const heart = new THREE.Group(); scene.add(heart);
 const palette = [0xff4d6d, 0xff8fab, 0xffc2d1, 0xffffff, 0xff2e63, 0xffb3c1].map(c => new THREE.Color(c));
-const inOut = k => k < 0.5 ? 4kkk : 1 - (-2k + 2) ** 3 / 2;
-const outC = k => 1 - (1 - k) ** 3;
+const inOut = k => k < 0.5 ? 4kkk : 1 - Math.pow(-2k + 2, 3) / 2;
+const outC = k => 1 - Math.pow(1 - k, 3);
 const clock = new THREE.Clock();
-let words = [], R = 2.5, assembledAt = -1, mesh, A;
+let words = new Array(), R = 2.5, assembledAt = -1, mesh, A;
 function cloudPos(v, rMin, rMax){
-v.randomDirection().multiplyScalar(rMin + Math.random() * (rMax - rMin));
+const u = Math.random(), w = Math.random();
+const theta = u * 2.0 * Math.PI, phi = Math.acos(2.0 * w - 1.0);
+const r = rMin + Math.random() * (rMax - rMin);
+v.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
 v.x *= THREE.MathUtils.clamp(camera.aspect, 0.6, 1.6); v.z *= 0.7;
 return v;
 }
 function build(){
 const phone = Math.min(innerWidth, innerHeight) < 600;
-const {surf, inner, R: r} = heartPoints(phone ? 650 : 1000, phone ? 350 : 600); R = r;
+const {surf, inner, R: r} = heartPoints(phone ? 600 : 900, phone ? 300 : 500); R = r;
 const {tex, items} = buildAtlas();
 const make = (home, layer) => {
 const li = Math.random() < 0.14 ? 0 : Math.floor(Math.random() * items.length), it = items[li];
-const letters = [...it.t].filter(ch => /\p{L}/u.test(ch)).length;
+const letters = Array.from(it.t).filter(ch => ch.trim() !== '').length;
 const h = (layer ? 0.075 + Math.random() * 0.03 : 0.095 + Math.random() * 0.03) * (li === 0 ? 1.25 : 1) * (phone ? 1.1 : 1);
 return {home, li, letters, hl:0, it, w: h * it.aspect, h, col: palette[Math.floor(Math.random() * palette.length)], layer,
 scat: cloudPos(new THREE.Vector3(), 4, 11), cur: new THREE.Vector3(), z: 0, a: 0,
 e:0, from:0, to:0, t0:0, dur:1, ease:inOut, ph:Math.random() * 6.28, fr:0.3 + Math.random() * 0.4, swirl:1.5 + Math.random() * 2};
 };
-words = [...surf.map(p => make(p, 0)), ...inner.map(p => make(p, 1))];
+words = surf.map(p => make(p, 0)).concat(inner.map(p => make(p, 1)));
 const n = words.length, geo = new THREE.InstancedBufferGeometry();
 const base = new THREE.PlaneGeometry(1, 1);
-geo.index = base.index; geo.setAttribute('position', base.getAttribute('position')); geo.setAttribute('uv', base.getAttribute('uv'));
+geo.index = base.index; geo.setAttribute('position', base.attributes.position); geo.setAttribute('uv', base.attributes.uv);
 A = {
 off: new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3),
 rect: new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4),
@@ -206,15 +206,14 @@ size: new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2),
 col: new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3),
 alpha: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
 };
-for (const a of Object.values(A)) a.setUsage(THREE.DynamicDrawUsage);
 geo.setAttribute('aOff', A.off); geo.setAttribute('aRect', A.rect); geo.setAttribute('aSize', A.size);
 geo.setAttribute('aCol', A.col); geo.setAttribute('aAlpha', A.alpha);
-geo.instanceCount = n;
+geo.maxInstancedCount = n;
 const mat = new THREE.ShaderMaterial({
 uniforms: {map: {value: tex}},
 transparent: true, depthWrite: false,
 vertexShader:  attribute vec3 aOff; attribute vec4 aRect; attribute vec2 aSize; attribute vec3 aCol; attribute float aAlpha; varying vec2 vUv; varying vec3 vCol; varying float vA; void main(){ vUv = aRect.xy + uv * aRect.zw; vCol = aCol; vA = aAlpha; vec4 mv = modelViewMatrix * vec4(aOff, 1.0); mv.xy += position.xy * aSize; gl_Position = projectionMatrix * mv; },
-fragmentShader:  uniform sampler2D map; varying vec2 vUv; varying vec3 vCol; varying float vA; void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vA; if (a < 0.01) discard; gl_FragColor = vec4(t.rgb * vCol, a); #include <colorspace_fragment> },
+fragmentShader:  uniform sampler2D map; varying vec2 vUv; varying vec3 vCol; varying float vA; void main(){ vec4 t = texture2D(map, vUv); float a = t.a * vA; if (a < 0.01) discard; gl_FragColor = vec4(t.rgb * vCol, a); },
 });
 mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; heart.add(mesh);
 }
@@ -237,7 +236,7 @@ assembledAt = -1;
 goWide(1.4); mode = 'spin'; settle = null; focus = null; vel = 1.2; tiltT = 0; cap.classList.remove('close'); capAuto = true;
 setTimeout(() => assemble(0), 1500);
 }
-let mode = 'spin', settle = null, focus = null, nextShot = 0, shotN = 0, lastLangs = [], lastTouch = 0;
+let mode = 'spin', settle = null, focus = null, nextShot = 0, shotN = 0, lastLangs = new Array(), lastTouch = 0;
 cam = {fromP:new THREE.Vector3(0,0,wideDist), toP:new THREE.Vector3(0,0,wideDist), fromL:new THREE.Vector3(), toL:new THREE.Vector3(), arc:new THREE.Vector3(), drift:new THREE.Vector3(), t0:0, dur:0.001, wide:true};
 const camLook = new THREE.Vector3();
 function camTo(p, l, dur, arcAmt, wide){
@@ -302,9 +301,13 @@ let pi = 0;
 function emit(n, speed){
 for (let i = 0; i < n; i++){
 const o = words.length ? words[Math.floor(Math.random() * words.length)].cur.clone().applyMatrix4(heart.matrixWorld) : new THREE.Vector3();
-const v = new THREE.Vector3().randomDirection().multiplyScalar(speed * (0.3 + Math.random()));
+const u = Math.random(), w = Math.random();
+const theta = u * 2.0 * Math.PI, phi = Math.acos(2.0 * w - 1.0);
+const sp = speed * (0.3 + Math.random());
 const c = palette[Math.floor(Math.random() * palette.length)];
-pPos.set([o.x, o.y, o.z], pi3); pVel.set([v.x, v.y, v.z], pi3); pBase.set([c.r, c.g, c.b], pi3);
+pPos[pi3]=o.x; pPos[pi3+1]=o.y; pPos[pi3+2]=o.z;
+pVel[pi3]=spMath.sin(phi)Math.cos(theta); pVel[pi3+1]=spMath.sin(phi)Math.sin(theta); pVel[pi3+2]=spMath.cos(phi);
+pBase[pi3]=c.r; pBase[pi3+1]=c.g; pBase[pi3+2]=c.b;
 pMax[pi] = pLife[pi] = 0.8 + Math.random() * 1.2; pi = (pi + 1) % PN;
 }
 }
@@ -313,7 +316,7 @@ for (let i = 0; i < PN; i++){
 if (pLife[i] <= 0){ pCol[i3] = pCol[i3+1] = pCol[i3+2] = 0; continue; }
 pLife[i] -= dt; const f = Math.max(pLife[i], 0) / pMax[i];
 for (let k = 0; k < 3; k++){ pVel[i3+k] = 0.96; pPos[i3+k] += pVel[i3+k] * dt; pCol[i3+k] = pBase[i3+k] * f; }
-pVel[i*3+1] += 0.3 * dt;
+pVel[i3+1] += 0.3 * dt;
 }
 pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
 }
@@ -340,14 +343,15 @@ mode = 'free'; settle = null; focus = null; goWide(1.2); cap.classList.remove('c
 if (down.moved){ rotY += dx * 0.008; vel = dx * 0.5; lastTouch = clock.getElapsedTime(); }
 });
 cv.addEventListener('pointerup', () => { if (down && !down.moved) burst(); down = null; });
-const beat = t => { const p = t % 1.15; return Math.exp(-(((p - 0.08) / 0.07) ** 2)) + 0.6 * Math.exp(-(((p - 0.33) / 0.08) ** 2)); };
+const beat = t => { const p = t % 1.15; return Math.exp(-Math.pow((p - 0.08) / 0.07, 2)) + 0.6 * Math.exp(-Math.pow((p - 0.33) / 0.08, 2)); };
 const up = new THREE.Vector3(0, 1, 0), _w = new THREE.Vector3(), _t = new THREE.Vector3(), white = new THREE.Color(1, 1, 1), _c = new THREE.Color();
 let focusAmt = 0, beatAmt = 0.05, shownW = 0, shownL = 0, shownG = 0;
 const langSet = new Set(), nW = document.getElementById('nW'), nL = document.getElementById('nL'), nG = document.getElementById('nG');
 const fmt = new Intl.NumberFormat('en-US');
 function setNum(el, v){ const t = fmt.format(Math.round(v)); if (el.textContent !== t) el.textContent = t; }
-let last = 0, glowNow = 0, order = [];
+let last = 0, glowNow = 0, order = new Array();
 function loop(){
+requestAnimationFrame(loop);
 const now = clock.getElapsedTime(), dt = Math.min(now - last, 0.05); last = now;
 const whole = assembledAt > 0 && now > assembledAt;
 if (mode === 'spin' || mode === 'free'){
@@ -361,7 +365,7 @@ mode = 'settle';
 }
 if (mode === 'settle'){
 const k = THREE.MathUtils.clamp((now - settle.t0) / settle.dur, 0, 1);
-const h = (k3 - 2kk + k) * settle.m0 + (-2*k3 + 3kk);
+const h = (kkk - 2kk + k) * settle.m0 + (-2kkk + 3kk);
 rotY = settle.a + (settle.b - settle.a) * h; tiltT = 0;
 if (now > settle.t0 + settle.dur + 1.5){ mode = 'tour'; nextShot = now; shotN = 0; }
 }
@@ -405,7 +409,7 @@ rect[n4] = w.it.uv[0]; rect[n4+1] = w.it.uv[1]; rect[n4+2] = w.it.uv[2]; rect[n4
 const sc = 1 + 0.3 * w.hl;
 size[n2] = w.w * sc; size[n2+1] = w.h * sc;
 _c.copy(w.col).lerp(white, w.hl * 0.85).multiplyScalar(1 + 0.4 * w.hl);
-col[n3] = _c.r; col[n3+1] = _c.g; col[n3+2] = _c.b;
+col[n3] = _c.r; col[n3+1] = _c.g; col[n*3+2] = _c.b;
 al[n] = w.a;
 }
 for (const a of Object.values(A)) a.needsUpdate = true;
@@ -417,16 +421,11 @@ stars.rotation.y = now * 0.01;
 updateParticles(dt);
 renderer.render(scene, camera);
 }
-Promise.race([
-Promise.all([document.fonts.load("italic 600 56px 'Cormorant Garamond'", 'Я тебя люблю'), document.fonts.ready]),
-new Promise(r => setTimeout(r, 2500))
-]).catch(() => {}).then(() => {
 build();
 document.getElementById('intro').style.opacity = 0;
-renderer.setAnimationLoop(loop);
-assemble(1.2);
+loop();
+assemble(0.6);
 nextCap(); setInterval(() => { if (capAuto) nextCap(); }, 2600);
-});
 </script>
 </body>
 </html>
